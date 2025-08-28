@@ -1,0 +1,618 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astronet</title>
+    <!-- Use Tailwind CSS for a modern, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use the Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4a5568; /* a nice gray for text */
+            --accent-color: #4c51bf; /* a purple for highlights */
+            --light-bg: #f7fafc; /* light background */
+            --dark-bg: #e2e8f0; /* darker background */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Changed body background to a dark, cosmic shade */
+            background-color: #0d1117; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* The main animation container with a dark background */
+        .animated-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* A dark, subtle radial gradient for a nebula-like effect */
+            background: radial-gradient(circle at center, #1a202c 0%, #0d1117 100%);
+            opacity: 1;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* Styling for the canvas element */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Container styling for the forms */
+        .form-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            z-index: 10;
+        }
+
+        /* Styling for the form inputs */
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        /* Hide the sign-up form initially */
+        #signup-form {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-200">
+    <!-- Canvas for the starfield animation -->
+    <canvas id="star-canvas"></canvas>
+
+    <div class="form-container">
+        <!-- Astronet logo and subtitle -->
+        <div class="text-center mb-6">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMjAwIDIwMCI+CiAgPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSI4MCIgc3Ryb2tlPSIjMjk2MmZlIiBzdHJva2Utd2lkdGg9IjEwIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTEwMCAyMCBMNTAgMTcwIEwxNTAgMTcwIFoiIGZpbGw9IiM2MzkzZmYiIHN0cm9rZT0iIzI5NjJmZSIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgPHBhdGggZD0iTTEwMCA0NSBMNzUgMTUwIEwxMjUgMTUwIFoiIGZpbGw9IiNmZmYiLz4KPC9zdmc+" alt="Astronet Logo" class="mx-auto h-24 w-24 mb-4 filter drop-shadow-lg">
+            <h1 class="text-4xl font-bold text-gray-800 tracking-tight">Astronet</h1>
+            <p class="text-sm mt-2 text-gray-500">Explore the Cosmos of Knowledge</p>
+        </div>
+
+        <div class="flex rounded-full bg-gray-100 p-1 mb-6">
+            <button id="show-login" class="flex-1 py-2 px-4 text-sm font-medium rounded-full transition-all duration-300 bg-white shadow text-gray-800">Log In</button>
+            <button id="show-signup" class="flex-1 py-2 px-4 text-sm font-medium rounded-full transition-all duration-300 text-gray-600">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+            <div class="mb-4">
+                <label for="login-email" class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" id="login-email" class="form-input" required>
+            </div>
+            <div class="mb-6">
+                <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" id="login-password" class="form-input" required>
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 rounded-xl hover:bg-indigo-700 transition-colors">Log In</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form">
+            <div class="mb-4">
+                <label for="signup-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                <input type="text" id="signup-name" class="form-input" required>
+            </div>
+            <div class="mb-4">
+                <label for="signup-email" class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" id="signup-email" class="form-input" required>
+            </div>
+            <div class="mb-4">
+                <label for="signup-password" class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" id="signup-password" class="form-input" required>
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 rounded-xl hover:bg-indigo-700 transition-colors">Sign Up</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const showLoginBtn = document.getElementById('show-login');
+            const showSignupBtn = document.getElementById('show-signup');
+
+            // Function to handle switching between forms
+            const switchForm = (showForm, hideForm, activeBtn, inactiveBtn) => {
+                showForm.style.display = 'block';
+                hideForm.style.display = 'none';
+                activeBtn.classList.add('bg-white', 'shadow');
+                activeBtn.classList.remove('text-gray-600');
+                inactiveBtn.classList.remove('bg-white', 'shadow');
+                inactiveBtn.classList.add('text-gray-600');
+            };
+
+            showLoginBtn.addEventListener('click', () => {
+                switchForm(loginForm, signupForm, showLoginBtn, showSignupBtn);
+            });
+
+            showSignupBtn.addEventListener('click', () => {
+                switchForm(signupForm, loginForm, showSignupBtn, showLoginBtn);
+            });
+
+            // Placeholder for form submission logic
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                console.log('Login form submitted!');
+                // Here you would add your actual login logic, e.g., an API call.
+            });
+
+            signupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                console.log('Sign up form submitted!');
+                // Here you would add your actual sign up logic.
+            });
+
+            // --- Canvas Starfield & Math Animation Logic ---
+            const canvas = document.getElementById('star-canvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            let shapes = [];
+            let numbers = [];
+            let aliens = [];
+            let humans = [];
+            let spaceships = []; // New array for spaceships
+            const numStars = 200;
+            const numShapes = 30;
+            const numNumbers = 20;
+            const numSpaceships = 1;
+            const mouse = {
+                x: undefined,
+                y: undefined
+            };
+
+            // Set canvas size to match the viewport
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Listen for mouse movements
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.x;
+                mouse.y = e.y;
+            });
+
+            // Star object constructor
+            function Star() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                // Slower base velocity for a gentle drift
+                this.vx = (Math.random() - 0.5) * 0.1;
+                this.vy = (Math.random() - 0.5) * 0.1;
+                this.radius = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.8 + 0.2;
+            }
+
+            // Shape object constructor
+            function Shape() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.size = Math.random() * 30 + 10;
+                this.type = ['circle', 'square', 'triangle', 'sphere'][Math.floor(Math.random() * 4)];
+                this.opacity = Math.random() * 0.4 + 0.3;
+                this.rotation = Math.random() * 2 * Math.PI;
+                this.vRotation = (Math.random() - 0.5) * 0.01;
+            }
+
+            // Number object constructor
+            function NumberText() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.text = Math.floor(Math.random() * 10).toString(); // A single digit
+                this.size = Math.random() * 30 + 15;
+                this.opacity = Math.random() * 0.4 + 0.3;
+            }
+
+            // Alien object constructor
+            function Alien() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.size = 20;
+                this.opacity = 0.8;
+                this.wanderAngle = Math.random() * Math.PI * 2;
+                this.wanderSpeed = 0.02;
+                this.image = new Image();
+                this.image.src = `data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDUwIDUwIj4KICA8Y2lyY2xlIGN4PSIyNSIgY3k9IjI1IiByPSIyNCIgZmlsbD0iI2EyYWM2NyIvPgogIDxwYXRoIGQ9Ik0zMCAxMmEyLjU1IDIuNTUgMCAwMTUtMi41VjhhMjUgMjUgMCAwMC0xMCAwVjkuNUEyLjU1IDIuNTUgMCAwMTIwIDEyVjMyQzE1IDMyIDMwIDMyIDMwIDMyeiIgZmlsbD0id2hpdGUiLz4KICA8cGF0aCBkPSJNMjUgMThjLTUuNTIzIDAtMTAtNC40NzctMTAtMTBzNC40NzctMTMgMTAtMTMgMTMgMTMgMTMgMTMtNC40NzcgMTAtMTAtMTB6IiBmaWxsPSIjY2NlMGIxIi8+CiAgPHBhdGggZD0iTTI1IDMwYzUuNTIzIDAgMTAtNC40NzcgMTAtMTBzLTQuNDc3LTEwLTEwLTEwcy0xMC00LjQ3Ny0xMC0xMHMyLjE2Mi05IDExLjU3Ni05Yy4zOTIgMCAuNDUyLS41NzYtLjE1Ny0xLjE3NGwtLjcyMy0uNzIzYTEuMTgzIDEuMTgzIDAgMDAuNzI4LTEuOTMybC4yLS4yYTEyLjc3IDEyLjc3IDAgMDA1LjQ3Mi0yLjg5NyAxLjE4MyAxLjE4MyAwIDAwLS4xNjItMS45MzhjLTIuNjk5LTEuMjI0LTMuMjI4LTEuMTcyLTUuNDExLS40MTctMS4yNzcuNTU4LTQuNTcyLTIuMTM4LTguMDktMS45NDcgNC44ODIgMTUuMzY5IDE5LjAxIDExLjIzNiAyNi44OSA0Ljc5M2wuMTgxLjE4MWEuNDguNDggMCAwMDcuNzctMS42MzhhLjc2Mi43NjIgMCAwMTAtLjUyYzEuNzQ4LTIuNTU0IDQuMzU5LTcuNTU2LTMuNjQ4LTguNzE3LjIyLS4yMjYgMS40NDctMS4wOTkgMS42MS0xLjczMi0uMDctLjA0NS0uMTQyLS4wODQtLjIxNy0uMTI3LS41MjQtLjMyNy01LjMyMS0xLjktNy44NzktNS44OTgtMS42MjctMy40MS03Ljk2NC00LjcyNS04LjEwNC00Ljg5MSAxLjktLjU0MiA2LjUxNi0xLjYyMyA5LjQzOS0xLjQ0NCAyLjM5Mi4xNDQgNC41Mi40MzMgNi4wNzMgMS40ODcgMi4wNTIgMS4zNjIgMy43NiAzLjI2OCA1LjAzIDUuNDUuMjI4LjI4LjQ2LjU4NS41OTggLjk0MS41NjQtLjA0IDEuMjI0LS4xMzkgMS44NTUtLjM2MS43MjYtLjI1OSAxLjU1My0uNzcgMi4yODUtMS4wOTYuNzMyLS4zMjYgMS40NTMtLjI0NiAyLjE0MS4yODEtMi4yOTggMi43NTUtNS44MjUgNC40ODQtMTAuMTQ3IDUuMTQtNC4zMjMgLjY1Ni05LjI3My0uMTgyLTEzLjU5Mi0zLjM1LTEuOTY3LTMuNTU1LTQuNDMtOC4wODgtNC40My0xMS43Njl6IiBmaWxsPSIjMjU1ZTBhIi8+CiAgPHBhdGggZD0iTTI1IDM4YzUuNTIzIDAgMTAtNC40NzcgMTAtMTBzLTQuNDc3LTEwLTEwLTEwcy0xMC00LjQ3Ny0xMC0xMHM0LjQ3Ny0xMCAxMC0xMHoiIGZpbGw9IiMzNGQzOTkiLz4KPC9zdmc+`
+            }
+
+            // Human object constructor (new)
+            function Human() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.size = 20;
+                this.opacity = 0.8;
+                this.wanderAngle = Math.random() * Math.PI * 2;
+                this.wanderSpeed = 0.02;
+                this.color = '#ffffff'; // White for the human
+            }
+
+            // Spaceship object constructor (new)
+            function Spaceship() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = 50;
+                this.vx = (Math.random() - 0.5) * 3;
+                this.vy = (Math.random() - 0.5) * 3;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.image = new Image();
+                this.image.src = `data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMjAwIDEwMCI+CiAgPGc+CiAgICA8cGF0aCBkPSJNMTAgNDUgTDIwIDQwIEwxOTAgNDAgTDIwMCA1MCBMMTkwIDYwIEwyMCA2MCBaIiBmaWxsPSIjYmRkMWY4Ii8+CiAgICA8Y2lyY2xlIGN4PSIxOTAiIGN5PSI1MCIgcj0iMTUiIGZpbGw9IiNmZmYiLz4KICAgIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgeD0iODAiIHk9IjMwIiBmaWxsPSIjM2I4MmY2IiB0cmFuc2Zvcm09InJvdGF0ZSg0NSAxMDAgNTApIi8+CiAgICA8Y2lyY2xlIGN4PSI4NSIgY3k9IjUwIiByPSIxMCIgZmlsbD0iI2Y5ZWIwYiIvPgogICAgPGNpcmNsZSBjeD0iMTE1IiBjeT0iNTAiIHI9IjEwIiBmaWxsPSIjZjllYjBiIi8+CiAgPC9nPgo8L3N2Zz4=`;
+            }
+            
+            // Function to draw a single star
+            Star.prototype.draw = function() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            };
+
+            // Function to update star position
+            Star.prototype.update = function() {
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                // Repel the star from the cursor
+                if (distance < 150) {
+                    const angle = Math.atan2(dy, dx);
+                    this.x += Math.cos(angle) * (150 - distance) / 50;
+                    this.y += Math.sin(angle) * (150 - distance) / 50;
+                } else {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+                
+                // Wrap around the edges
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            };
+
+            // Function to draw a single shape
+            Shape.prototype.draw = function() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity})`;
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+
+                if (this.type === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'square') {
+                    ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                } else if (this.type === 'triangle') {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -this.size);
+                    ctx.lineTo(this.size, this.size);
+                    ctx.lineTo(-this.size, this.size);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'sphere') {
+                    // Simulating a simple 3D sphere with radial gradient
+                    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size);
+                    gradient.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+                    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            };
+
+            // Function to update shape position
+            Shape.prototype.update = function() {
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                // Repel the shape from the cursor
+                if (distance < 200) {
+                    const angle = Math.atan2(dy, dx);
+                    this.x += Math.cos(angle) * (200 - distance) / 50;
+                    this.y += Math.sin(angle) * (200 - distance) / 50;
+                } else {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+
+                this.rotation += this.vRotation;
+
+                // Bounce off the edges
+                if (this.x < -100) this.x = canvas.width + 100;
+                if (this.x > canvas.width + 100) this.x = -100;
+                if (this.y < -100) this.y = canvas.height + 100;
+                if (this.y > canvas.height + 100) this.y = -100;
+            };
+
+            // Function to draw a number
+            NumberText.prototype.draw = function() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.font = `${this.size}px Inter`;
+                ctx.fillText(this.text, this.x, this.y);
+            };
+
+            // Function to update number position
+            NumberText.prototype.update = function() {
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                // Repel the number from the cursor
+                if (distance < 200) {
+                    const angle = Math.atan2(dy, dx);
+                    this.x += Math.cos(angle) * (200 - distance) / 50;
+                    this.y += Math.sin(angle) * (200 - distance) / 50;
+                } else {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+
+                // Bounce off the edges
+                if (this.x < -20) this.x = canvas.width + 20;
+                if (this.x > canvas.width + 20) this.x = -20;
+                if (this.y < -20) this.y = canvas.height + 20;
+                if (this.y > canvas.height + 20) this.y = -20;
+            };
+
+            // Function to draw an alien
+            Alien.prototype.draw = function() {
+                const img = this.image;
+                if (img.complete) {
+                    ctx.drawImage(img, this.x - this.size, this.y - this.size, this.size * 2, this.size * 2);
+                }
+            };
+
+            // Function to update alien position
+            Alien.prototype.update = function() {
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                // Repel the alien from the cursor
+                if (distance < 250) {
+                    const angle = Math.atan2(dy, dx);
+                    this.x += Math.cos(angle) * (250 - distance) / 20;
+                    this.y += Math.sin(angle) * (250 - distance) / 20;
+                } else {
+                    // Add a slight wandering movement
+                    this.wanderAngle += (Math.random() - 0.5) * this.wanderSpeed;
+                    this.vx += Math.cos(this.wanderAngle) * 0.05;
+                    this.vy += Math.sin(this.wanderAngle) * 0.05;
+                    // Limit velocity
+                    this.vx *= 0.98;
+                    this.vy *= 0.98;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+
+                // Wrap around the edges
+                if (this.x < -this.size * 2) this.x = canvas.width + this.size * 2;
+                if (this.x > canvas.width + this.size * 2) this.x = -this.size * 2;
+                if (this.y < -this.size * 2) this.y = canvas.height + this.size * 2;
+                if (this.y > canvas.height + this.size * 2) this.y = -this.size * 2;
+            };
+
+            // Function to draw a human
+            Human.prototype.draw = function() {
+                ctx.fillStyle = this.color;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                
+                // Draw head
+                ctx.beginPath();
+                ctx.arc(0, -this.size, this.size * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw body
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size * 0.6);
+                ctx.lineTo(0, this.size * 0.6);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Draw arms
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size * 0.2);
+                ctx.lineTo(-this.size * 0.5, this.size * 0.1);
+                ctx.moveTo(0, -this.size * 0.2);
+                ctx.lineTo(this.size * 0.5, this.size * 0.1);
+                ctx.stroke();
+
+                // Draw legs
+                ctx.beginPath();
+                ctx.moveTo(0, this.size * 0.6);
+                ctx.lineTo(-this.size * 0.4, this.size * 1.2);
+                ctx.moveTo(0, this.size * 0.6);
+                ctx.lineTo(this.size * 0.4, this.size * 1.2);
+                ctx.stroke();
+
+                ctx.restore();
+            };
+
+            // Function to update human position
+            Human.prototype.update = function() {
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                // Repel the human from the cursor
+                if (distance < 250) {
+                    const angle = Math.atan2(dy, dx);
+                    this.x += Math.cos(angle) * (250 - distance) / 20;
+                    this.y += Math.sin(angle) * (250 - distance) / 20;
+                } else {
+                    // Add a slight wandering movement
+                    this.wanderAngle += (Math.random() - 0.5) * this.wanderSpeed;
+                    this.vx += Math.cos(this.wanderAngle) * 0.05;
+                    this.vy += Math.sin(this.wanderAngle) * 0.05;
+                    // Limit velocity
+                    this.vx *= 0.98;
+                    this.vy *= 0.98;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+
+                // Wrap around the edges
+                if (this.x < -this.size * 2) this.x = canvas.width + this.size * 2;
+                if (this.x > canvas.width + this.size * 2) this.x = -this.size * 2;
+                if (this.y < -this.size * 2) this.y = canvas.height + this.size * 2;
+                if (this.y > canvas.height + this.size * 2) this.y = -this.size * 2;
+            };
+
+            // Function to draw a spaceship
+            Spaceship.prototype.draw = function() {
+                const img = this.image;
+                if (img.complete) {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    ctx.drawImage(img, -this.size / 2, -this.size / 2, this.size, this.size);
+                    ctx.restore();
+                }
+            };
+            
+            // Function to update spaceship position
+            Spaceship.prototype.update = function() {
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                // Repel the spaceship from the cursor
+                if (distance < 250) {
+                    const angle = Math.atan2(dy, dx);
+                    this.vx = Math.cos(angle) * (250 - distance) / 20;
+                    this.vy = Math.sin(angle) * (250 - distance) / 20;
+                } else {
+                    this.vx += (Math.random() - 0.5) * 0.05;
+                    this.vy += (Math.random() - 0.5) * 0.05;
+                    // Limit velocity
+                    this.vx *= 0.98;
+                    this.vy *= 0.98;
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                this.rotation = Math.atan2(this.vy, this.vx);
+
+                // Wrap around the edges
+                if (this.x < -this.size * 2) this.x = canvas.width + this.size * 2;
+                if (this.x > canvas.width + this.size * 2) this.x = -this.size * 2;
+                if (this.y < -this.size * 2) this.y = canvas.height + this.size * 2;
+                if (this.y > canvas.height + this.size * 2) this.y = -this.size * 2;
+            };
+
+            // Create all the objects
+            for (let i = 0; i < numStars; i++) {
+                stars.push(new Star());
+            }
+            for (let i = 0; i < numShapes; i++) {
+                shapes.push(new Shape());
+            }
+            for (let i = 0; i < numNumbers; i++) {
+                numbers.push(new NumberText());
+            }
+            // Create one alien, one human, and one spaceship
+            aliens.push(new Alien());
+            humans.push(new Human());
+            spaceships.push(new Spaceship());
+
+            // Main animation loop
+            function animate() {
+                // Clear the canvas with a transparent black for a trail effect
+                ctx.fillStyle = 'rgba(13, 17, 23, 0.2)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Update and draw each star
+                for (let i = 0; i < stars.length; i++) {
+                    stars[i].update();
+                    stars[i].draw();
+                }
+
+                // Update and draw each shape
+                for (let i = 0; i < shapes.length; i++) {
+                    shapes[i].update();
+                    shapes[i].draw();
+                }
+
+                // Update and draw each number
+                for (let i = 0; i < numbers.length; i++) {
+                    numbers[i].update();
+                    numbers[i].draw();
+                }
+
+                // Update and draw each alien
+                for (let i = 0; i < aliens.length; i++) {
+                    aliens[i].update();
+                    aliens[i].draw();
+                }
+
+                // Update and draw each human
+                for (let i = 0; i < humans.length; i++) {
+                    humans[i].update();
+                    humans[i].draw();
+                }
+
+                // Update and draw each spaceship
+                for (let i = 0; i < spaceships.length; i++) {
+                    spaceships[i].update();
+                    spaceships[i].draw();
+                }
+
+
+                // Request the next animation frame
+                requestAnimationFrame(animate);
+            }
+
+            // Start the animation on window load
+            window.onload = function () {
+                animate();
+            };
+        });
+    </script>
+</body>
+</html>
